@@ -40,7 +40,7 @@ public class Server {
     public void broadcastMessage(String message, ClientHandler sender) {
         for (ClientHandler clientHandler : clientHandlers) {
             // Don't send the message to the sender or same sender
-            if (sender == null ||clientHandler != sender) {
+            if (clientHandler != sender) { //sender == null || clientHandler != sender??
                 clientHandler.sendMessage(message);
             }
         }
@@ -52,7 +52,7 @@ public class Server {
 
     public void closeServer() throws IOException {
         try{
-            if(serverSocket != null && serverSocket.isClosed() )
+            if(serverSocket != null && !serverSocket.isClosed() )
                 serverSocket.close();
             }
         catch(IOException e){
