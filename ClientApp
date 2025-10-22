@@ -4,9 +4,8 @@ import java.util.Scanner;
 
 public class ClientApp{
 
-    //???
-    private static final String SERVER_IP = ""; 
-    private static final int SERVER_PORT = ;
+    private static final String SERVER_IP = "127.0.0.1"; 
+    private static final int SERVER_PORT =1024 ;
 
     private Socket socket; // TCP connection endpoint
     private DataInputStream dataIn; // Stream to read (receiving)
@@ -71,7 +70,7 @@ public class ClientApp{
                     System.out.println(message);       // Print it to the user
 
                 }
-                
+
             } catch (IOException e) {
             } finally {
                 closeResources();
