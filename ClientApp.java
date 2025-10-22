@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class ClientApp{
 
     //???
-    private static final String SERVER_IP = "127.0.0.1"; 
+    private static final String SERVER_IP = "172.20.10.3"; 
     private static final int SERVER_PORT = 1254;
 
     private Socket socket; // TCP connection endpoint
@@ -26,9 +26,9 @@ public class ClientApp{
             dataOut = new DataOutputStream(socket.getOutputStream()); 
             dataIn = new DataInputStream(socket.getInputStream());   
 
-            System.out.print("What is your name? ");
+           /*  System.out.print("What is your name? ");
             String userName = scanner.nextLine();
-            dataOut.writeUTF(userName); // Send name as the first message
+            dataOut.writeUTF(userName); // Send name as the first message */
 
             // (Receiver Thread (ClientReader) Start a background thread to receive messages from the serve ,This is crucial to prevent the application from blocking
             Thread readerThread = new Thread(new ClientReader());
