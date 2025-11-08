@@ -4,37 +4,34 @@ import java.util.Scanner;
 
 public class ClientApp{
 
-    //???
     private static final String SERVER_IP = "172.20.10.3"; 
     private static final int SERVER_PORT = 1254;
 
-    private Socket socket; // TCP connection endpoint
+    private Socket socket; 
     private DataInputStream dataIn; // Stream to read (receiving)
     private DataOutputStream dataOut; // Stream to write (sending) 
 
     public void startClient() {
 
-        Scanner scanner = new Scanner(System.in); // Scanner used to read input 
+        Scanner scanner = new Scanner(System.in); 
 
         try {
 
-            socket = new Socket(SERVER_IP, SERVER_PORT);  // Establish the TCP connection
+            socket = new Socket(SERVER_IP, SERVER_PORT);  // Establish connection
 
-            System.out.println("Connection established to " + SERVER_IP + ":" + SERVER_PORT);  // Inform the user that the connection is established
+            System.out.println("Connection established to " + SERVER_IP + ":" + SERVER_PORT); 
 
-            // Set up (I/O streams)
+            // (I/O streams)
             dataOut = new DataOutputStream(socket.getOutputStream()); 
             dataIn = new DataInputStream(socket.getInputStream());   
 
-           /*  System.out.print("What is your name? ");
-            String userName = scanner.nextLine();
-            dataOut.writeUTF(userName); // Send name as the first message */
 
-            // (Receiver Thread (ClientReader) Start a background thread to receive messages from the serve ,This is crucial to prevent the application from blocking
+
+            // thread for receiving messages 
             Thread readerThread = new Thread(new ClientReader());
             readerThread.start();
 
-            // Handle sending messages from user (on main thread)
+            // Handle sending messages from user
             new ClientWriter(scanner).run();
 
         } catch (IOException e) {
@@ -42,12 +39,13 @@ public class ClientApp{
             System.err.println("Connection error: Is the server running? " + e.getMessage());
 
         } finally {
-            // Always close resources when done
+            //close resources when done
             closeResources();
             scanner.close();
         }
     }
 
+    // Handles incoming messages from the server
     private class ClientReader implements Runnable {
 
         public void run() {
@@ -55,7 +53,7 @@ public class ClientApp{
                 while (socket.isConnected()) {
 
                     String message = dataIn.readUTF(); // Receive message from server
-                    System.out.println(message);       // Print it to the user
+                    System.out.println(message);      
 
                 }
 
@@ -64,31 +62,30 @@ public class ClientApp{
                 closeResources();
                 System.out.println("Good bye."); 
             }
-        }
+        } // ends when connection is closed
     }
 
-    // ClientWriter: threed
-    //It runs on the main thread, while ClientReader runs in the background
+     // Handles sending user messages to the server
     private class ClientWriter implements Runnable {
         private Scanner scanner;
 
         public ClientWriter(Scanner scanner) {
-            this.scanner = scanner;   // // Reuse the same scanner from main method
+            this.scanner = scanner;   // Reuse the same scanner
         }
 
         public void run() {
             try {
 
                 while (socket.isConnected()) { // Keep sending messages while connected
-                    String line = scanner.nextLine(); // Read user input
+                    String line = scanner.nextLine(); 
 
-                    // If user types "bye", tell server and close connection
+                    // If user types "bye" >>> close connection
                     if (line.trim().equalsIgnoreCase("bye")) {
                         dataOut.writeUTF("bye"); 
                         break; 
                     }
 
-                    dataOut.writeUTF(line);   // Otherwise, send message to server
+                    dataOut.writeUTF(line);   // Otherwise send message to server
                 }
 
             } catch (IOException e) {
@@ -98,7 +95,7 @@ public class ClientApp{
         }
     }
 
-    // Closes all resources safely: output stream, input stream, and socket.
+    // Closes all resources (streams and socket)
     private void closeResources() {
         try {
             if (dataOut != null) dataOut.close();
@@ -109,7 +106,7 @@ public class ClientApp{
         }
     }
 
-    // main method to start the client application
+    
     public static void main(String[] args) {
         new ClientApp().startClient();  // starts the client application
     }
